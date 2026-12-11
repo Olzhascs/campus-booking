@@ -1,0 +1,181 @@
+# Campus Booking & Resource Allocation — распределённая инфраструктура
+# Запуск всей системы одной командой:  docker compose up -d --build
+#
+# Состав:
+#   nginx              — точка входа, балансировщик нагрузки (порт 8080)
+#   backend1..3        — три экземпляра FastAPI-приложения (stateless)
+#   migrate            — одноразовый сервис: применяет миграции БД до старта backend
+#   postgres-primary   — основная БД (запись)
+#   postgres-replica   — реплика (потоковая репликация, только чтение)
+#   redis              — кэш, распределённые блокировки, rate limiting
+
+name: campus-booking
+
+x-backend: &backend
+  build:
+    context: ./backend
+  image: campus-booking-backend:latest
+  restart: unless-stopped
+  env_file: .env
+  environment: &backend-env
+    DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres-primary:5432/${POSTGRES_DB}
+    DATABASE_READ_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres-replica:5432/${POSTGRES_DB}
+    REDIS_URL: redis://redis:6379/0
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+    postgres-primary:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2).status == 200 else 1)"]
+    interval: 10s
+    timeout: 3s
+    retries: 3
+    start_period: 15s
+  networks: [backend-net]
+
+services:
+  # ---------------------------------------------------------------- Nginx (LB)
+  nginx:
+    image: nginx:1.28-alpine
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      backend1:
+        condition: service_healthy
+      backend2:
+        condition: service_healthy
+      backend3:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/nginx-health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    networks: [backend-net]
+
+  # ---------------------------------------------------------------- Backend x3
+  backend1:
+    <<: *backend
+    hostname: backend1
+    environment:
+      <<: *backend-env
+      INSTANCE_ID: backend-1
+
+  backend2:
+    <<: *backend
+    hostname: backend2
+    environment:
+      <<: *backend-env
+      INSTANCE_ID: backend-2
+
+  backend3:
+    <<: *backend
+    hostname: backend3
+    environment:
+      <<: *backend-env
+      INSTANCE_ID: backend-3
+
+  # ---------------------------------------------------------------- Миграции
+  # Запускается один раз до старта backend, чтобы три экземпляра
+  # не применяли миграции одновременно (гонка).
+  migrate:
+    build:
+      context: ./backend
+    image: campus-booking-backend:latest
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres-primary:5432/${POSTGRES_DB}
+    command: ["python", "-m", "app.migrate"]
+    restart: "no"
+    depends_on:
+      postgres-primary:
+        condition: service_healthy
+    networks: [backend-net]
+
+  # ---------------------------------------------------------------- PostgreSQL
+  postgres-primary:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file: .env
+    command:
+      - postgres
+      - -c
+      - max_connections=${PG_MAX_CONNECTIONS:-200}
+      - -c
+      - wal_level=replica
+      - -c
+      - max_wal_senders=10
+      - -c
+      - max_replication_slots=10
+      - -c
+      - wal_keep_size=256MB
+      - -c
+      - hot_standby=on
+      - -c
+      # Пусто = асинхронная репликация (по умолчанию, PA/EL).
+      # "replica1" = синхронная репликация (PC/EC), см. docs/participant3_infrastructure/CAP_PACELC.md
+      - synchronous_standby_names=${PG_SYNC_STANDBY_NAMES:-}
+    volumes:
+      - pg_primary_data:/var/lib/postgresql/data
+      - ./postgres/primary/init-replication.sh:/docker-entrypoint-initdb.d/10-init-replication.sh:ro
+    ports:
+      - "${PG_PRIMARY_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [backend-net]
+
+  postgres-replica:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    user: postgres
+    env_file: .env
+    entrypoint: ["bash", "/scripts/replica-entrypoint.sh"]
+    environment:
+      PG_MAX_CONNECTIONS: ${PG_MAX_CONNECTIONS:-200}   # должен совпадать с primary
+    volumes:
+      - pg_replica_data:/var/lib/postgresql/data
+      - ./postgres/replica/replica-entrypoint.sh:/scripts/replica-entrypoint.sh:ro
+    ports:
+      - "${PG_REPLICA_PORT:-5433}:5432"
+    depends_on:
+      postgres-primary:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [backend-net]
+
+  # ---------------------------------------------------------------- Redis
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    volumes:
+      - ./redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [backend-net]
+
+volumes:
+  pg_primary_data:
+  pg_replica_data:
+  redis_data:
+
+networks:
+  backend-net:
+    driver: bridge

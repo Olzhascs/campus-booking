@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 860" width="1200" height="860" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+    <marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/>
+    </marker>
+    <marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arrP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9333ea"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="860" fill="#ffffff"/>
+  <text x="600" y="34" text-anchor="middle" font-size="22" font-weight="700" fill="#0f172a">Campus Booking &amp; Resource Allocation — HLD Architecture</text>
+
+  <!-- Clients -->
+  <rect x="420" y="56" width="360" height="62" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+  <text x="600" y="82" text-anchor="middle" font-size="16" font-weight="600" fill="#0f172a">Клиенты</text>
+  <text x="600" y="104" text-anchor="middle" font-size="13" fill="#475569">Student · Teacher · Admin (браузер / Postman)</text>
+
+  <line x1="600" y1="118" x2="600" y2="170" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="610" y="150" font-size="12" fill="#475569">HTTP :8080</text>
+
+  <!-- Docker boundary -->
+  <rect x="30" y="160" width="1140" height="580" rx="14" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="8 6"/>
+  <text x="48" y="184" font-size="13" fill="#64748b">Docker Compose · сеть backend-net</text>
+
+  <!-- Nginx -->
+  <rect x="380" y="172" width="440" height="82" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="600" y="200" text-anchor="middle" font-size="16" font-weight="700" fill="#14532d">Nginx — Load Balancer</text>
+  <text x="600" y="221" text-anchor="middle" font-size="12.5" fill="#166534">least_conn · passive health check (max_fails=2)</text>
+  <text x="600" y="240" text-anchor="middle" font-size="12.5" fill="#166534">retry на другой экземпляр · rate limit 100 r/s</text>
+
+  <!-- LB arrows -->
+  <path d="M470,254 L240,300" stroke="#16a34a" stroke-width="2" fill="none" marker-end="url(#arrG)"/>
+  <path d="M600,254 L600,300" stroke="#16a34a" stroke-width="2" fill="none" marker-end="url(#arrG)"/>
+  <path d="M730,254 L960,300" stroke="#16a34a" stroke-width="2" fill="none" marker-end="url(#arrG)"/>
+
+  <!-- Backends -->
+  <g>
+    <rect x="90" y="302" width="300" height="142" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+    <text x="240" y="328" text-anchor="middle" font-size="15" font-weight="700" fill="#1e3a8a">backend1 (FastAPI)</text>
+    <rect x="108" y="342" width="264" height="34" rx="6" fill="#ffffff" stroke="#93c5fd"/>
+    <text x="240" y="364" text-anchor="middle" font-size="12.5" fill="#1e40af">Users &amp; Resources (Участник 1)</text>
+    <rect x="108" y="384" width="264" height="34" rx="6" fill="#ffffff" stroke="#93c5fd"/>
+    <text x="240" y="406" text-anchor="middle" font-size="12.5" fill="#1e40af">Booking Management (Участник 2)</text>
+    <text x="240" y="436" text-anchor="middle" font-size="11" fill="#64748b">stateless · uvicorn x2 · /health</text>
+  </g>
+  <g>
+    <rect x="450" y="302" width="300" height="142" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+    <text x="600" y="328" text-anchor="middle" font-size="15" font-weight="700" fill="#1e3a8a">backend2 (FastAPI)</text>
+    <rect x="468" y="342" width="264" height="34" rx="6" fill="#ffffff" stroke="#93c5fd"/>
+    <text x="600" y="364" text-anchor="middle" font-size="12.5" fill="#1e40af">Users &amp; Resources (Участник 1)</text>
+    <rect x="468" y="384" width="264" height="34" rx="6" fill="#ffffff" stroke="#93c5fd"/>
+    <text x="600" y="406" text-anchor="middle" font-size="12.5" fill="#1e40af">Booking Management (Участник 2)</text>
+    <text x="600" y="436" text-anchor="middle" font-size="11" fill="#64748b">stateless · uvicorn x2 · /health</text>
+  </g>
+  <g>
+    <rect x="810" y="302" width="300" height="142" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+    <text x="960" y="328" text-anchor="middle" font-size="15" font-weight="700" fill="#1e3a8a">backend3 (FastAPI)</text>
+    <rect x="828" y="342" width="264" height="34" rx="6" fill="#ffffff" stroke="#93c5fd"/>
+    <text x="960" y="364" text-anchor="middle" font-size="12.5" fill="#1e40af">Users &amp; Resources (Участник 1)</text>
+    <rect x="828" y="384" width="264" height="34" rx="6" fill="#ffffff" stroke="#93c5fd"/>
+    <text x="960" y="406" text-anchor="middle" font-size="12.5" fill="#1e40af">Booking Management (Участник 2)</text>
+    <text x="960" y="436" text-anchor="middle" font-size="11" fill="#64748b">stateless · uvicorn x2 · /health</text>
+  </g>
+
+  <!-- bus -->
+  <line x1="240" y1="444" x2="240" y2="486" stroke="#334155" stroke-width="2"/>
+  <line x1="600" y1="444" x2="600" y2="486" stroke="#334155" stroke-width="2"/>
+  <line x1="960" y1="444" x2="960" y2="486" stroke="#334155" stroke-width="2"/>
+  <line x1="200" y1="486" x2="1000" y2="486" stroke="#334155" stroke-width="3"/>
+
+  <!-- bus to data tier -->
+  <path d="M240,486 L240,566" stroke="#dc2626" stroke-width="2" fill="none" marker-end="url(#arrR)"/>
+  <text x="250" y="530" font-size="12" fill="#b91c1c">кэш, locks</text>
+  <path d="M600,486 L600,566" stroke="#2563eb" stroke-width="2.5" fill="none" marker-end="url(#arrB)"/>
+  <text x="610" y="522" font-size="12" fill="#1d4ed8">запись + строгие чтения</text>
+  <text x="610" y="538" font-size="12" fill="#1d4ed8">(get_db)</text>
+  <path d="M960,486 L960,566" stroke="#2563eb" stroke-width="2" stroke-dasharray="7 5" fill="none" marker-end="url(#arrB)"/>
+  <text x="970" y="522" font-size="12" fill="#1d4ed8">чтения (get_read_db)</text>
+  <text x="970" y="538" font-size="12" fill="#1d4ed8">fallback → primary</text>
+
+  <!-- Data tier -->
+  <rect x="90" y="568" width="300" height="130" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="240" y="596" text-anchor="middle" font-size="16" font-weight="700" fill="#7f1d1d">Redis 7</text>
+  <text x="240" y="620" text-anchor="middle" font-size="12.5" fill="#991b1b">кэш списка аудиторий</text>
+  <text x="240" y="640" text-anchor="middle" font-size="12.5" fill="#991b1b">распределённые блокировки</text>
+  <text x="240" y="660" text-anchor="middle" font-size="12.5" fill="#991b1b">общие счётчики / rate limit</text>
+  <text x="240" y="684" text-anchor="middle" font-size="11" fill="#64748b">AOF persistence · некритичная зависимость</text>
+
+  <rect x="450" y="568" width="300" height="130" rx="10" fill="#eef2ff" stroke="#4338ca" stroke-width="2.5"/>
+  <text x="600" y="596" text-anchor="middle" font-size="16" font-weight="700" fill="#312e81">PostgreSQL 16 — Primary</text>
+  <text x="600" y="620" text-anchor="middle" font-size="12.5" fill="#3730a3">read / write · источник истины</text>
+  <text x="600" y="640" text-anchor="middle" font-size="12.5" fill="#3730a3">users, roles, resources, resource_types</text>
+  <text x="600" y="660" text-anchor="middle" font-size="12.5" fill="#3730a3">bookings, idempotency_keys, audit_logs</text>
+  <text x="600" y="684" text-anchor="middle" font-size="11" fill="#64748b">wal_level=replica · replication slot</text>
+
+  <rect x="810" y="568" width="300" height="130" rx="10" fill="#eef2ff" stroke="#4338ca" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="960" y="596" text-anchor="middle" font-size="16" font-weight="700" fill="#312e81">PostgreSQL 16 — Replica</text>
+  <text x="960" y="620" text-anchor="middle" font-size="12.5" fill="#3730a3">hot standby · только чтение</text>
+  <text x="960" y="640" text-anchor="middle" font-size="12.5" fill="#3730a3">кандидат на failover</text>
+  <text x="960" y="660" text-anchor="middle" font-size="12.5" fill="#3730a3">(pg_promote)</text>
+  <text x="960" y="684" text-anchor="middle" font-size="11" fill="#64748b">async по умолчанию / sync опционально</text>
+
+  <!-- replication -->
+  <path d="M750,622 L808,622" stroke="#9333ea" stroke-width="3" fill="none" marker-end="url(#arrP)"/>
+  <text x="779" y="606" text-anchor="middle" font-size="11" font-weight="600" fill="#7e22ce">WAL</text>
+  <text x="779" y="644" text-anchor="middle" font-size="11" fill="#7e22ce">stream</text>
+
+  <!-- migrate -->
+  <rect x="60" y="210" width="230" height="48" rx="8" fill="#fefce8" stroke="#ca8a04" stroke-width="1.5"/>
+  <text x="175" y="231" text-anchor="middle" font-size="13" font-weight="600" fill="#713f12">migrate (one-shot)</text>
+  <text x="175" y="249" text-anchor="middle" font-size="11" fill="#854d0e">миграции до старта backend</text>
+  <path d="M60,234 L44,234 L44,720 L600,720 L600,700" stroke="#ca8a04" stroke-width="1.5" stroke-dasharray="4 4" fill="none" marker-end="url(#arr)"/>
+
+  <!-- Legend -->
+  <g font-size="12.5" fill="#334155">
+    <text x="40" y="778" font-weight="700">Обозначения:</text>
+    <line x1="150" y1="774" x2="190" y2="774" stroke="#16a34a" stroke-width="2" marker-end="url(#arrG)"/>
+    <text x="198" y="778">балансировка</text>
+    <line x1="300" y1="774" x2="340" y2="774" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrB)"/>
+    <text x="348" y="778">запись в БД</text>
+    <line x1="445" y1="774" x2="485" y2="774" stroke="#2563eb" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrB)"/>
+    <text x="493" y="778">чтение с реплики</text>
+    <line x1="618" y1="774" x2="658" y2="774" stroke="#9333ea" stroke-width="3" marker-end="url(#arrP)"/>
+    <text x="666" y="778">потоковая репликация</text>
+    <line x1="820" y1="774" x2="860" y2="774" stroke="#dc2626" stroke-width="2" marker-end="url(#arrR)"/>
+    <text x="868" y="778">Redis</text>
+  </g>
+  <text x="40" y="812" font-size="12" fill="#64748b">Точка отказа одного экземпляра backend закрыта балансировщиком; отказ primary — ручной failover на реплику (scripts/promote_replica.sh).</text>
+  <text x="40" y="832" font-size="12" fill="#64748b">Двойное бронирование предотвращается на уровне PostgreSQL (транзакции + EXCLUDE constraint), Redis-lock — дополнительный слой.</text>
+</svg>
